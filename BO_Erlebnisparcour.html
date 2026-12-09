@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meine Stärken-Tour</title>
+<!--
+  KONFIGURATION: Die sieben Stärken stehen unten im Script in der Liste "S".
+  Dort kannst du Namen, Symbole und Farben an die offiziellen Aufkleber anpassen.
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#23303b;-webkit-tap-highlight-color:transparent}
+body{background:#A8DBF7}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(255,255,255,.92);border-bottom:2px solid #e3eef5}
+header h1{font-size:20px;margin:0;font-weight:700;color:#1f5f3a}
+#status{margin-left:auto;font-size:15px;background:#FFF4CC;border:2px dashed #E9B949;border-radius:10px;padding:5px 12px}
+#reset{border:none;background:none;font-size:20px;cursor:pointer;color:#8aa;padding:4px 6px}
+#mapwrap{flex:1;position:relative;min-height:0;background:linear-gradient(#A8DBF7 0 50%,#78C07A 50% 100%)}
+#map{width:100%;height:100%;display:block}
+.stop{cursor:pointer}
+.stop .sign{transform-box:fill-box;transform-origin:center}
+.stop.cur .sign{animation:pulse 1.3s ease-in-out infinite}
+.stop.locked{opacity:.6}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.cloud{animation:drift 40s ease-in-out infinite alternate}
+.cloud.b{animation-duration:55s}
+@keyframes drift{to{transform:translateX(90px)}}
+.smoke{animation:smoke 4s ease-out infinite;opacity:0}
+@keyframes smoke{0%{opacity:.7;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-30px) scale(1.4)}}
+footer{display:flex;align-items:center;gap:10px;padding:8px 16px;background:rgba(255,255,255,.92);border-top:2px solid #e3eef5;overflow-x:auto}
+footer .lbl{font-size:14px;color:#557;margin-right:4px}
+.stamp{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:2px dashed #b9c6cf;display:flex;align-items:center;justify-content:center;font-size:15px;color:#9aa}
+.stamp.on{border:3px solid #C0392B;color:#C0392B;background:#FFF5F2;font-size:22px;transform:rotate(-12deg)}
+.stamp.pop{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+#hint{margin-left:auto;font-size:14px;color:#1f5f3a;white-space:nowrap}
+/* Overlay */
+#ov{position:fixed;inset:0;background:rgba(20,45,60,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
+#ov.show{display:flex}
+.card{background:#fff;border-radius:22px;width:min(780px,100%);max-height:94vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:up .35s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.chead{display:flex;align-items:center;gap:14px;padding:16px 22px;color:#fff;position:sticky;top:0;z-index:2}
+.chead .ic{font-size:34px;background:rgba(255,255,255,.25);width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.chead h2{margin:0;font-size:22px}
+.chead p{margin:2px 0 0;opacity:.9;font-size:15px}
+.chead .x{margin-left:auto;background:rgba(255,255,255,.25);border:none;color:#fff;font-size:22px;width:40px;height:40px;border-radius:50%;cursor:pointer}
+.cbody{padding:20px 24px 26px;font-size:17px;line-height:1.5}
+.cbody p{margin:0 0 14px}
+label.l{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],textarea,select{font:inherit;font-size:17px;width:100%;padding:10px 12px;border:2px solid #cfdbe3;border-radius:12px;background:#fbfdff}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#2A9D8F}
+.btn{font:inherit;font-weight:700;font-size:18px;border:none;border-radius:14px;padding:13px 22px;background:#2E8B57;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 4px 0 #1d6340}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1d6340}
+.btn.sec{background:#e9f0f4;color:#23303b;box-shadow:0 4px 0 #c7d3db}
+.err{color:#c0392b;font-size:15px;min-height:20px;margin-top:8px;font-weight:600}
+.ok{background:#E8F7EE;border:2px solid #7FCB9A;border-radius:14px;padding:12px 14px;margin-top:14px}
+.syms{display:flex;flex-wrap:wrap;gap:8px}
+.syms button{font-size:30px;width:58px;height:58px;border-radius:14px;border:2px solid #dde6ec;background:#fff;cursor:pointer}
+.syms button.sel{border:3px solid #F4A261;background:#FFF3E6;transform:scale(1.08)}
+.ex{background:#F3F7FA;border-left:6px solid #9bb;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:16px}
+.row{display:grid;grid-template-columns:48px 1fr minmax(180px,240px);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f5}
+.row .em{font-size:34px;text-align:center}
+.row.good select{border-color:#3aa76d;background:#eefaf2}
+.row.bad select{border-color:#e05a4f;background:#fff1f0}
+.scene{background:#FFF8E6;border:2px solid #F2D27A;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.person{padding:12px 0;border-bottom:1px solid #eef2f5}
+.person .who{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;border:2px solid var(--c);background:#fff;color:#23303b;cursor:pointer}
+.chip.sel{background:var(--c);color:#fff}
+.person.good{background:#eefaf2}
+.person.bad{background:#fff1f0}
+.sl{display:grid;grid-template-columns:34px 1fr 1.2fr 92px;gap:10px;align-items:center;padding:7px 0}
+.sl .em{font-size:24px}
+.sl input[type=range]{width:100%;accent-color:var(--c);height:28px}
+.sl .v{font-size:14px;font-weight:700;color:var(--c);text-align:right}
+.board{background:#1d2731;border-radius:16px;padding:22px;text-align:center;color:#FFD43B;font-family:"Courier New",monospace;border:6px solid #3b4a57}
+.board .gl{color:#9fd3ff;font-size:16px;letter-spacing:2px}
+.board .big{font-size:26px;font-weight:700;margin:12px 0;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.board .sm{color:#e8eef2;font-family:inherit;font-size:15px}
+/* Automat + Ticket */
+.automat{width:220px;margin:6px auto 0;background:#1565C0;border-radius:16px 16px 6px 6px;padding:16px;color:#fff;text-align:center;box-shadow:inset 0 -6px 0 #0d47a1}
+.automat .scr{background:#cfe8ff;color:#0d3b6e;border-radius:8px;padding:10px;font-weight:700;font-size:15px}
+.automat .slot{height:10px;background:#0b2c55;border-radius:5px;margin-top:14px}
+.ticketwrap{overflow:hidden;margin:0 auto;max-width:600px}
+.ticket{background:#FFFDF4;border:2px solid #e4d9b5;border-radius:14px;padding:16px 20px;position:relative;font-size:15px;animation:print 1.8s ease-out}
+@keyframes print{from{transform:translateY(-100%)}}
+.ticket:before,.ticket:after{content:"";position:absolute;top:58px;width:22px;height:22px;background:#fff;border:2px solid #e4d9b5;border-radius:50%}
+.ticket:before{left:-13px}.ticket:after{right:-13px}
+.ttop{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #d9cfa8;padding-bottom:10px;margin-bottom:10px}
+.ttop .t1{font-weight:800;letter-spacing:1px;color:#1f5f3a}
+.ttop .t2{font-size:12px;color:#7a7350}
+.tname{font-size:22px;font-weight:700}
+.trow{display:grid;grid-template-columns:26px 1fr 1.3fr;gap:8px;align-items:center;margin:5px 0}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{height:10px;border-radius:5px;background:#eef1f3;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--c)}
+.bar.p i{background:repeating-linear-gradient(45deg,var(--c) 0 5px,#fff 5px 8px);opacity:.85}
+.legend{font-size:12px;color:#666;display:flex;gap:16px;margin:4px 0 8px 34px}
+.legend span:before{content:"";display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle;background:#888}
+.legend .lp:before{background:repeating-linear-gradient(45deg,#888 0 4px,#fff 4px 6px)}
+.quote{background:#F2F7FB;border-radius:10px;padding:8px 12px;margin-top:10px;font-style:italic}
+.guess{margin-top:10px;padding-top:10px;border-top:2px dashed #d9cfa8}
+.stampbig{position:absolute;right:18px;bottom:14px;border:3px solid #C0392B;color:#C0392B;border-radius:10px;padding:4px 8px;font-weight:800;transform:rotate(-10deg);font-size:13px;opacity:.85}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#23303b;color:#fff;padding:12px 20px;border-radius:14px;font-size:16px;opacity:0;transition:.3s;z-index:20;pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:640px){.row{grid-template-columns:40px 1fr}.row select{grid-column:1/-1}.sl{grid-template-columns:30px 1fr 80px}.sl input{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <span style="font-size:26px">🚌</span><h1>Meine Stärken-Tour</h1>
+  <span id="status">🎫 Noch kein Ticket</span>
+  <button id="reset" title="Neue Tour starten (Lehrkraft)">↺</button>
+</header>
+<div id="mapwrap">
+<svg id="map" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <!-- Himmel -->
+  <rect x="0" y="0" width="1000" height="600" fill="#A8DBF7"/>
+  <circle cx="905" cy="78" r="62" fill="#FFF1A8" opacity=".6"/>
+  <circle cx="905" cy="78" r="42" fill="#FFD93D"/>
+  <g class="cloud"><ellipse cx="160" cy="70" rx="48" ry="20" fill="#fff"/><ellipse cx="195" cy="58" rx="34" ry="22" fill="#fff"/><ellipse cx="130" cy="62" rx="26" ry="16" fill="#fff"/></g>
+  <g class="cloud b"><ellipse cx="520" cy="95" rx="56" ry="18" fill="#fff"/><ellipse cx="555" cy="82" rx="34" ry="20" fill="#fff"/></g>
+  <g class="cloud"><ellipse cx="740" cy="45" rx="40" ry="14" fill="#fff" opacity=".9"/><ellipse cx="765" cy="36" rx="24" ry="14" fill="#fff" opacity=".9"/></g>
+  <g fill="none" stroke="#3b4a57" stroke-width="2" stroke-linecap="round">
+    <path d="M300 110 q6 -6 12 0 q6 -6 12 0"/><path d="M330 95 q5 -5 10 0 q5 -5 10 0"/><path d="M640 140 q5 -5 10 0 q5 -5 10 0"/>
+  </g>
+  <!-- Hügel -->
+  <path d="M0 250 Q150 160 330 235 T660 215 T1000 225 V600 H0Z" fill="#A8DDA6"/>
+  <polygon points="110,228 210,212 236,238 136,254" fill="#E9D98A"/>
+  <polygon points="236,238 330,232 350,252 252,262" fill="#C4E28A"/>
+  <polygon points="560,222 640,214 664,236 584,244" fill="#E9D98A"/>
+  <path d="M0 300 Q220 245 440 290 T820 268 T1000 285 V600 H0Z" fill="#86CC84"/>
+  <path d="M0 470 Q260 420 560 470 T1000 450 V600 H0Z" fill="#78C07A"/>
+  <!-- Kirche auf dem Hügel -->
+  <g>
+    <rect x="690" y="178" width="46" height="44" fill="#FFFDF5" stroke="#c9c1a5"/>
+    <polygon points="686,178 713,156 740,178" fill="#B5473A"/>
+    <rect x="700" y="128" width="22" height="50" fill="#FFFDF5" stroke="#c9c1a5"/>
+    <polygon points="697,128 711,96 725,128" fill="#8E3B30"/>
+    <line x1="711" y1="96" x2="711" y2="84" stroke="#6b5" stroke-width="2"/><line x1="706" y1="89" x2="716" y2="89" stroke="#6b5" stroke-width="2"/>
+    <circle cx="711" cy="142" r="5" fill="#fff" stroke="#8E3B30"/>
+    <path d="M706 222 v-12 a7 7 0 0 1 14 0 v12z" fill="#7a5a3a"/>
+  </g>
+  <!-- Häuser im Hintergrund -->
+  <g>
+    <rect x="380" y="222" width="30" height="24" fill="#FFE7C2"/><polygon points="376,222 395,206 414,222" fill="#C0392B"/>
+    <rect x="420" y="214" width="26" height="22" fill="#FFF6D6"/><polygon points="416,214 433,200 450,214" fill="#A04030"/>
+    <rect x="820" y="236" width="32" height="24" fill="#E3F0FA"/><polygon points="816,236 836,219 856,236" fill="#C0392B"/>
+    <rect x="860" y="242" width="24" height="20" fill="#FFE7C2"/><polygon points="856,242 872,229 888,242" fill="#A04030"/>
+  </g>
+  <!-- Spiegelsee -->
+  <ellipse cx="640" cy="268" rx="72" ry="24" fill="#5DB7E8"/>
+  <ellipse cx="640" cy="264" rx="60" ry="16" fill="#8FD2F5"/>
+  <path d="M612 262 h22 M650 270 h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <g stroke="#3f8a4a" stroke-width="2"><line x1="575" y1="275" x2="572" y2="258"/><line x1="580" y1="276" x2="582" y2="256"/><line x1="704" y1="276" x2="707" y2="260"/></g>
+  <!-- Marktplatz -->
+  <g>
+    <rect x="195" y="345" width="50" height="45" fill="#FFE0B2" stroke="#d9b98a"/>
+    <polygon points="189,345 220,318 251,345" fill="#D9534F"/>
+    <rect x="203" y="356" width="12" height="12" fill="#BFE3FF" stroke="#fff" stroke-width="2"/><rect x="226" y="372" width="12" height="18" fill="#8B5E3C"/>
+    <rect x="255" y="332" width="56" height="58" fill="#FFF3C4" stroke="#d9c98a"/>
+    <polygon points="249,332 283,302 317,332" fill="#B03A2E"/>
+    <rect x="290" y="300" width="9" height="18" fill="#8a5040"/>
+    <circle class="smoke" cx="295" cy="294" r="6" fill="#fff"/>
+    <rect x="263" y="342" width="13" height="13" fill="#BFE3FF" stroke="#fff" stroke-width="2"/><rect x="289" y="342" width="13" height="13" fill="#BFE3FF" stroke="#fff" stroke-width="2"/>
+    <rect x="276" y="368" width="14" height="22" fill="#8B5E3C"/>
+    <rect x="315" y="350" width="40" height="40" fill="#D6EAF8" stroke="#a9c4d8"/>
+    <polygon points="310,350 335,328 360,350" fill="#C0392B"/>
+    <rect x="324" y="360" width="11" height="11" fill="#fff" stroke="#a9c4d8"/>
+    <!-- Brunnen --><g transform="translate(-40,-62)">
+    <ellipse cx="200" cy="478" rx="26" ry="9" fill="#9aa7b0"/><ellipse cx="200" cy="474" rx="22" ry="7" fill="#7FD0F5"/>
+    <rect x="197" y="456" width="6" height="18" fill="#9aa7b0"/><path d="M200 456 q-10 -4 -14 10 M200 456 q10 -4 14 10" stroke="#7FD0F5" stroke-width="2" fill="none"/>
+    </g><!-- Marktstand --><g transform="translate(-275,-60)">
+    <rect x="318" y="462" width="56" height="26" fill="#FFF" stroke="#ccc"/>
+    <path d="M314 462 h64 l-6 -14 h-52z" fill="#E74C3C"/>
+    <path d="M326 448 l-4 14 M342 448 v14 M358 448 l4 14" stroke="#fff" stroke-width="5"/>
+    <circle cx="330" cy="470" r="4" fill="#E74C3C"/><circle cx="340" cy="471" r="4" fill="#F39C12"/><circle cx="352" cy="470" r="4" fill="#7CB342"/><circle cx="362" cy="471" r="4" fill="#E74C3C"/></g>
+  </g>
+  <!-- Ortsschild -->
+  <g>
+    <line x1="225" y1="560" x2="225" y2="590" stroke="#666" stroke-width="3"/>
+    <rect x="187" y="540" width="78" height="24" rx="3" fill="#FFD43B" stroke="#333" stroke-width="1.5"/>
+    <text x="226" y="557" font-size="12" font-weight="700" text-anchor="middle" fill="#222">Stärkendorf</text>
+  </g>
+  <!-- Ticketschalter -->
+  <g>
+    <rect x="22" y="458" width="62" height="44" fill="#FFFFFF" stroke="#bbb"/>
+    <path d="M16 458 h74 l-6 -14 h-62z" fill="#F4A261"/>
+    <path d="M28 444 l-3 14 M44 444 v14 M60 444 v14 M76 444 l3 14" stroke="#fff" stroke-width="5"/>
+    <rect x="32" y="466" width="42" height="18" fill="#BFE3FF"/>
+    <text x="53" y="497" font-size="9" font-weight="700" text-anchor="middle" fill="#9a5a2a">TICKETS</text>
+  </g>
+  <!-- Detektivbüro -->
+  <g>
+    <rect x="470" y="535" width="82" height="52" fill="#D7CCC8" stroke="#a1887f"/>
+    <polygon points="462,535 511,514 560,535" fill="#5D4037"/>
+    <rect x="480" y="546" width="16" height="14" fill="#BFE3FF" stroke="#fff" stroke-width="2"/>
+    <rect x="506" y="560" width="16" height="27" fill="#4E342E"/>
+    <circle cx="538" cy="556" r="8" fill="#fff" stroke="#333" stroke-width="3"/><line x1="544" y1="562" x2="550" y2="569" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Bahnhof -->
+  <g>
+    <g stroke="#7a6a5a" stroke-width="3"><line x1="600" y1="548" x2="1000" y2="548"/><line x1="600" y1="558" x2="1000" y2="558"/></g>
+    <g stroke="#a58e75" stroke-width="4"><line x1="612" y1="544" x2="612" y2="562"/><line x1="640" y1="544" x2="640" y2="562"/><line x1="668" y1="544" x2="668" y2="562"/><line x1="696" y1="544" x2="696" y2="562"/><line x1="724" y1="544" x2="724" y2="562"/><line x1="752" y1="544" x2="752" y2="562"/><line x1="780" y1="544" x2="780" y2="562"/><line x1="808" y1="544" x2="808" y2="562"/><line x1="836" y1="544" x2="836" y2="562"/><line x1="864" y1="544" x2="864" y2="562"/><line x1="892" y1="544" x2="892" y2="562"/><line x1="920" y1="544" x2="920" y2="562"/><line x1="948" y1="544" x2="948" y2="562"/><line x1="976" y1="544" x2="976" y2="562"/></g>
+    <rect x="715" y="456" width="110" height="60" fill="#F5CBA7" stroke="#c99a74"/>
+    <polygon points="705,456 770,438 835,456" fill="#7B241C"/>
+    <circle cx="770" cy="472" r="9" fill="#fff" stroke="#333" stroke-width="2"/><path d="M770 472 v-6 M770 472 h4" stroke="#333" stroke-width="2"/>
+    <rect x="727" y="486" width="18" height="30" fill="#6D4C41"/><rect x="795" y="486" width="18" height="30" fill="#6D4C41"/>
+    <rect x="752" y="488" width="36" height="14" fill="#BFE3FF"/>
+    <g><rect x="870" y="512" width="70" height="30" rx="5" fill="#C62828"/><rect x="878" y="518" width="14" height="10" fill="#BFE3FF"/><rect x="898" y="518" width="14" height="10" fill="#BFE3FF"/><rect x="918" y="518" width="14" height="10" fill="#BFE3FF"/><circle cx="884" cy="544" r="5" fill="#333"/><circle cx="926" cy="544" r="5" fill="#333"/></g>
+  </g>
+  <!-- Endstation: Wartehäuschen + Automat -->
+  <g>
+    <rect x="868" y="222" width="70" height="6" fill="#2E7D32"/>
+    <rect x="872" y="228" width="4" height="34" fill="#2E7D32"/><rect x="930" y="228" width="4" height="34" fill="#2E7D32"/>
+    <rect x="876" y="232" width="54" height="26" fill="#DFF2FF" opacity=".8"/>
+    <rect x="884" y="250" width="38" height="5" fill="#8B5E3C"/>
+    <rect x="948" y="218" width="24" height="44" rx="3" fill="#1565C0"/><rect x="952" y="224" width="16" height="10" fill="#cfe8ff"/><rect x="953" y="244" width="14" height="3" fill="#0b2c55"/>
+  </g>
+  <!-- Bäume, Blumen, Zaun (per Script) -->
+  <g id="deco"></g>
+  <!-- Straße -->
+  <path id="roadB" d="" fill="none" stroke="#7d8287" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="roadM" d="" fill="none" stroke="#A9AEB3" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="roadL" d="" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="10 10"/>
+  <g id="stops"></g>
+  <!-- Bus -->
+  <g id="bus"><g id="busInner">
+    <rect x="-30" y="-34" width="60" height="26" rx="7" fill="#FFC300" stroke="#B07F00" stroke-width="2"/>
+    <rect x="-24" y="-29" width="12" height="10" rx="2" fill="#BFE3FF"/><rect x="-9" y="-29" width="12" height="10" rx="2" fill="#BFE3FF"/><rect x="6" y="-29" width="10" height="10" rx="2" fill="#BFE3FF"/>
+    <rect x="19" y="-29" width="9" height="15" rx="2" fill="#BFE3FF"/>
+    <rect x="-30" y="-16" width="60" height="4" fill="#2E8B57"/>
+    <circle cx="-17" cy="-8" r="6" fill="#333"/><circle cx="-17" cy="-8" r="2.5" fill="#bbb"/>
+    <circle cx="17" cy="-8" r="6" fill="#333"/><circle cx="17" cy="-8" r="2.5" fill="#bbb"/>
+    <circle cx="29" cy="-14" r="2.5" fill="#FFF3A0"/>
+  </g></g>
+</svg>
+</div>
+<footer>
+  <span class="lbl">Stempel:</span>
+  <div id="stamps" style="display:flex;gap:10px"></div>
+  <span id="hint"></span>
+</footer>
+</div>
+<div id="ov"><div class="card" id="card"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ===== Die sieben Stärken (hier anpassbar) ===== */
+const S=[
+ {k:'hand',n:'handwerklich geschickt',i:'🔧',c:'#E8743B'},
+ {k:'krea',n:'kreativ / fantasievoll',i:'🎨',c:'#9B5DE5'},
+ {k:'sozi',n:'hilfsbereit / sozial',i:'🤝',c:'#E05297'},
+ {k:'orga',n:'gut im Organisieren',i:'📋',c:'#3A86FF'},
+ {k:'spra',n:'gut im Erklären / Reden',i:'💬',c:'#13A3A3'},
+ {k:'logi',n:'logisch denkend / knobelt gern',i:'🧩',c:'#C99A06'},
+ {k:'koer',n:'körperlich fit / ausdauernd',i:'🏃',c:'#3FA34D'}
+];
+const SK=Object.fromEntries(S.map(s=>[s.k,s]));
+const LEVEL=['kaum','ein bisschen','ziemlich','sehr'];
+
+const ST=[
+ {t:'Ticketschalter',s:'Löse dein Ticket',ic:'🎫',col:'#E0893F',p:[80,520],lb:[80,562]},
+ {t:'Marktplatz',s:'Was ist eine Stärke?',ic:'🏘️',col:'#D35F45',p:[270,420],lb:[296,452]},
+ {t:'Detektivbüro',s:'Beobachte wie ein Profi',ic:'🔍',col:'#7B5E57',p:[450,500],lb:[396,538]},
+ {t:'Spiegelsee',s:'Mein Selbstbild',ic:'🪞',col:'#2A9D8F',p:[560,330],lb:[640,232]},
+ {t:'Umsteigebahnhof',s:'Wie sieht mich mein Partner?',ic:'🔄',col:'#6A4C93',p:[760,420],lb:[905,472]},
+ {t:'Endstation',s:'Dein Stärken-Ticket',ic:'🏁',col:'#264653',p:[910,280],lb:[910,176]}
+];
+const ROAD='M80 520 C150 520 190 430 270 420 C350 410 370 500 450 500 C540 500 500 340 560 330 C640 318 680 430 760 420 C850 410 860 290 910 280';
+
+const KEY='staerkentour-v1';
+const fresh=()=>({name:'',sym:'',done:[0,0,0,0,0,0],self:{},selfStrong:'',selfEx:'',pName:'',partner:{},pSent:'',guess:[],sub:'handover',printed:0});
+let st;try{st=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){st=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const next=()=>{const i=st.done.indexOf(0);return i<0?6:i};
+
+/* ===== Deko ===== */
+(function deco(){
+ const g=$('deco');let h='';
+ const trees=[[40,330],[120,312],[150,330],[370,318],[468,300],[600,430],[640,470],[660,440],[850,330],[980,390],[990,330],[595,590],[30,590],[700,590],[820,600],[300,590]];
+ trees.forEach(([x,y],i)=>{const r=14+(i%3)*4;h+=`<rect x="${x-3}" y="${y-6}" width="6" height="14" fill="#8B5E3C"/><circle cx="${x}" cy="${y-6-r*.6}" r="${r}" fill="${i%2?'#4E9F4E':'#5DAF52'}"/><circle cx="${x-r*.4}" cy="${y-6-r*.8}" r="${r*.55}" fill="#6CBF5E"/>`});
+ const fc=['#FF6B6B','#FFD93D','#FFFFFF','#C77DFF','#FF9F43'];
+ let s=7;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+ for(let i=0;i<70;i++){const x=rnd()*1000,y=420+rnd()*180;if(Math.abs(y-(520-(x-80)*0.08))<0)continue;h+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="2.6" fill="${fc[i%5]}"/>`}
+ h+='<g stroke="#fff" stroke-width="3">';for(let x=380;x<=440;x+=12)h+=`<line x1="${x}" y1="402" x2="${x}" y2="420"/>`;h+='<line x1="376" y1="408" x2="444" y2="408"/></g>';
+ g.innerHTML=h;
+ ['roadB','roadM','roadL'].forEach(id=>$(id).setAttribute('d',ROAD));
+})();
+
+/* ===== Haltestellen ===== */
+const road=$('roadM');let stopLen=[];
+function calcLens(){const L=road.getTotalLength();stopLen=ST.map(s=>{let best=0,bd=1e9;for(let l=0;l<=L;l+=1.5){const p=road.getPointAtLength(l);const d=(p.x-s.p[0])**2+(p.y-s.p[1])**2;if(d<bd){bd=d;best=l}}return best})}
+function drawStops(){
+ const g=$('stops');g.innerHTML='';const n=next();
+ ST.forEach((s,i)=>{
+  const [x,y]=s.p,[lx,ly]=s.lb;const done=st.done[i],lock=i>n,cur=i===n;
+  const e=document.createElementNS(NS,'g');e.setAttribute('class','stop'+(lock?' locked':'')+(cur?' cur':''));
+  const w=s.t.length*7.6+26;
+  e.innerHTML=`<rect x="${lx-w/2}" y="${ly-13}" width="${w}" height="24" rx="12" fill="#fff" stroke="${s.col}" stroke-width="2"/>
+   <text x="${lx}" y="${ly+4}" font-size="13" font-weight="700" text-anchor="middle" fill="${s.col}">${s.t}</text>
+   <line x1="${x}" y1="${y-6}" x2="${x}" y2="${y-44}" stroke="#555" stroke-width="3"/>
+   <g class="sign"><circle cx="${x}" cy="${y-56}" r="16" fill="${lock?'#ddd':'#FFD43B'}" stroke="${lock?'#999':'#2E7D32'}" stroke-width="3"/>
+   <text x="${x}" y="${y-50}" font-size="${lock?14:17}" font-weight="800" text-anchor="middle" fill="#2E7D32">${lock?'🔒':'H'}</text></g>
+   <circle cx="${x+15}" cy="${y-71}" r="10" fill="${done?'#2E8B57':s.col}" stroke="#fff" stroke-width="2"/>
+   <text x="${x+15}" y="${y-67}" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">${done?'✓':(i===0?'S':i===5?'Z':i)}</text>
+   <rect x="${x-34}" y="${y-92}" width="68" height="96" fill="transparent"/>`;
+  e.addEventListener('click',()=>lock?toast('🔒 Diese Haltestelle ist noch gesperrt.<br>Schaff zuerst die vorherige!'):openSt(i));
+  g.appendChild(e);
+ });
+ const stp=$('stamps');stp.innerHTML='';
+ ST.forEach((s,i)=>{const d=document.createElement('div');d.className='stamp'+(st.done[i]?' on':'');d.id='stamp'+i;d.textContent=st.done[i]?s.ic:(i===0?'S':i===5?'Z':i);stp.appendChild(d)});
+ const c=st.done.reduce((a,b)=>a+b,0);
+ $('status').innerHTML=st.name?`${esc(st.sym)} ${esc(st.name)} · ${c} von 6 Stempeln`:'🎫 Noch kein Ticket';
+ $('hint').textContent=n<6?`👉 Tippe auf Haltestelle „${ST[n].t}“`:'🎉 Tour geschafft!';
+}
+/* ===== Bus ===== */
+let busLen=0,busDir=1;
+function placeBus(l){const p=road.getPointAtLength(l),q=road.getPointAtLength(Math.min(l+2,road.getTotalLength()));const dir=q.x-p.x;if(Math.abs(dir)>.2)busDir=dir>0?1:-1;$('bus').setAttribute('transform',`translate(${p.x},${p.y})`);$('busInner').setAttribute('transform',`scale(${busDir},1)`)}
+function moveBus(to,cb){const from=busLen,t0=performance.now(),dur=2200;
+ (function f(t){let k=Math.min(1,(t-t0)/dur);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;busLen=from+(to-from)*k;placeBus(busLen);k<1?requestAnimationFrame(f):cb&&cb()})(t0)}
+
+/* ===== Overlay ===== */
+function openSt(i){const s=ST[i];const c=$('card');
+ c.innerHTML=`<div class="chead" style="background:${s.col}"><div class="ic">${s.ic}</div><div><h2>${i===0?'Start':i===5?'Ziel':'Haltestelle '+i}: ${s.t}</h2><p>${s.s}</p></div><button class="x" aria-label="Schließen">✕</button></div><div class="cbody" id="cb"></div>`;
+ c.querySelector('.x').onclick=closeOv;$('ov').classList.add('show');c.scrollTop=0;R[i]($('cb'));}
+function closeOv(){$('ov').classList.remove('show')}
+function complete(i){st.done[i]=1;save();closeOv();drawStops();
+ const sp=$('stamp'+i);sp.classList.add('pop');
+ if(i<5){toast(`${ST[i].ic} Stempel erhalten!<br>Der Bus fährt weiter …`);moveBus(stopLen[i+1])}}
+let tt;function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+const opts=sel=>'<option value="">– Stärke wählen –</option>'+S.map(s=>`<option value="${s.k}" ${sel===s.k?'selected':''}>${s.i} ${s.n}</option>`).join('');
+function sliders(obj,pref){return S.map(s=>{const v=obj[s.k]||2;return `<div class="sl" style="--c:${s.c}"><span class="em">${s.i}</span><span>${s.n}</span><input type="range" min="1" max="4" step="1" value="${v}" data-k="${s.k}" id="${pref}${s.k}"><span class="v" id="${pref}v${s.k}">${LEVEL[v-1]}</span></div>`}).join('')}
+function bindSliders(root,obj,pref){root.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{obj[r.dataset.k]=+r.value;$(pref+'v'+r.dataset.k).textContent=LEVEL[r.value-1];save()};if(!obj[r.dataset.k])obj[r.dataset.k]=+r.value})}
+
+/* ===== Stationen ===== */
+const R=[];
+R[0]=b=>{const sy=['🦊','🐼','🐯','🦉','🐬','🦄','🐢','🐝','🌻','⚡','🚀','🎸'];
+ b.innerHTML=`<p>Willkommen in <b>Stärkendorf</b>! 🚌 Heute fährst du mit dem Bus durchs Dorf. An jeder Haltestelle wartet eine Aufgabe – und am Ende bekommst du dein persönliches <b>Stärken-Ticket</b>.</p>
+ <label class="l">Dein Vorname</label><input type="text" id="nm" maxlength="20" value="${esc(st.name)}" autocomplete="off">
+ <label class="l">Wähle ein Symbol für dein Ticket</label><div class="syms">${sy.map(x=>`<button class="${st.sym===x?'sel':''}">${x}</button>`).join('')}</div>
+ <div class="err" id="er"></div><button class="btn" id="go">Ticket lösen 🎫</button>`;
+ let sym=st.sym;b.querySelectorAll('.syms button').forEach(x=>x.onclick=()=>{b.querySelectorAll('.syms button').forEach(y=>y.classList.remove('sel'));x.classList.add('sel');sym=x.textContent});
+ $('go').onclick=()=>{const n=$('nm').value.trim();if(!n){$('er').textContent='Trag zuerst deinen Vornamen ein.';return}if(!sym){$('er').textContent='Wähl noch ein Symbol aus.';return}st.name=n;st.sym=sym;complete(0)}};
+
+R[1]=b=>{const P=[['👩‍🍳','Frau Sommer plant jedes Jahr das Dorffest – mit Zeitplan, Einkaufsliste und Aufgabenverteilung.','orga'],['🧑‍🎨','Jonas denkt sich die Motive für die Festplakate aus und malt sie selbst.','krea'],['👵','Zu Oma Hilde kommen die Nachbarskinder, wenn sie Sorgen haben. Sie hört zu und hilft.','sozi'],['🏃‍♂️','Emre trainiert die Fußball-Jugend und joggt jeden Morgen eine große Runde ums Dorf.','koer'],['🎤','Paula moderiert das Dorffest und erklärt den Gästen, wo sie alles finden.','spra'],['🧑‍💻','Kim löst jedes Rätsel in der Dorfzeitung und findet immer den kürzesten Weg.','logi']];
+ b.innerHTML=`<p>Auf dem Marktplatz triffst du die Leute aus Stärkendorf. Jede Person hat eine besondere Stärke. <b>Eine Stärke zeigt sich in dem, was man tut!</b></p>
+ <div class="ex"><b>Beispiel (schon gelöst):</b><br>👨‍🔧 Herr Klein repariert die Fahrräder aller Nachbarn.<br>→ 🔧 <b>handwerklich geschickt</b> ✅</div>
+ <p>Ordne jetzt den anderen Bewohnern ihre Stärke zu. Jede Stärke passt genau einmal.</p>
+ ${P.map((p,j)=>`<div class="row" id="r${j}"><span class="em">${p[0]}</span><span>${p[1]}</span><select id="s${j}">${opts('')}</select></div>`).join('')}
+ <div class="err" id="er"></div><button class="btn" id="go">Prüfen ✔️</button>`;
+ $('go').onclick=function(){if(this.dataset.ok){complete(1);return}let ok=0,empty=0;P.forEach((p,j)=>{const v=$('s'+j).value,r=$('r'+j);r.classList.remove('good','bad');if(!v){empty++;return}if(v===p[2]){ok++;r.classList.add('good')}else r.classList.add('bad')});
+  if(empty){$('er').textContent='Wähl bei jeder Person eine Stärke aus.';return}
+  if(ok<P.length){$('er').textContent=`${ok} von ${P.length} richtig. Schau dir die roten noch einmal an!`;return}
+  $('er').textContent='';this.insertAdjacentHTML('beforebegin','<div class="ok">🎉 Super! Alle Bewohner haben ihre Stärke gefunden.</div>');this.textContent='Stempel abholen 🚌';this.dataset.ok=1}};
+
+R[2]=b=>{const P=[['👧','Lena','teilt die Aufgaben auf und achtet darauf, dass das Team in der Zeit bleibt.','orga'],['👦','Tom','rollt das Papier zu festen Röhren und klebt alles sauber zusammen.','hand'],['👩‍🦱','Aylin','merkt, dass Ben nur zuschaut. Sie holt ihn freundlich mit dazu.','sozi'],['🧒','Ben','überlegt, warum Dreiecke die Brücke stabiler machen, und probiert es aus.','logi'],['👱‍♀️','Mia','hat die Idee, die Brücke wie einen Regenbogen zu bauen.','krea']];
+ const sel={};
+ b.innerHTML=`<div class="scene">🌉 <b>Station „Brückenbau“:</b> Ein Team soll aus Zeitungspapier und Klebeband eine Brücke bauen, die eine Trinkflasche trägt.<br>🕵️ Du bist heute <b>Beobachter*in</b> und vergibst die Stärken-Aufkleber – so wie morgen im Parcours.</div>
+ <p>Welchen Aufkleber bekommt …</p>
+ ${P.map((p,j)=>`<div class="person" id="p${j}"><div class="who"><span style="font-size:26px">${p[0]}</span> <b>${p[1]}</b> ${p[2]}</div><div class="chips">${S.map(s=>`<button class="chip" style="--c:${s.c}" data-j="${j}" data-k="${s.k}">${s.i} ${s.n}</button>`).join('')}</div></div>`).join('')}
+ <div class="err" id="er"></div><button class="btn" id="go">Aufkleber vergeben 🏷️</button>`;
+ b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const j=c.dataset.j;b.querySelectorAll(`.chip[data-j="${j}"]`).forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel[j]=c.dataset.k;$('p'+j).classList.remove('good','bad')});
+ $('go').onclick=function(){if(this.dataset.ok){complete(2);return}if(Object.keys(sel).length<P.length){$('er').textContent='Vergib an jede Person einen Aufkleber.';return}
+  let ok=0;P.forEach((p,j)=>{const g=sel[j]===p[3];$('p'+j).classList.add(g?'good':'bad');ok+=g});
+  if(ok<P.length){$('er').textContent=`${ok} von ${P.length} passen. Lies bei den roten genau: WAS macht die Person?`;return}
+  $('er').textContent='';this.insertAdjacentHTML('beforebegin','<div class="ok">🕵️ Stark beobachtet! Genau so machen es morgen die Beobachter im Parcours: Sie schauen, <b>was du tust</b>. Auch was du „nebenbei“ machst, zählt – zum Beispiel jemandem helfen.</div>');this.textContent='Stempel abholen 🚌';this.dataset.ok=1}};
+
+R[3]=b=>{b.innerHTML=`<p>Schau in den Spiegelsee: <b>Wie siehst du dich selbst?</b> Stell für jede Stärke ein, wie sehr sie zu dir passt. Hier gibt es kein Richtig oder Falsch – sei ehrlich zu dir.</p>
+ ${sliders(st.self,'a')}
+ <label class="l">Welche Stärke passt am besten zu dir?</label><select id="best">${opts(st.selfStrong)}</select>
+ <label class="l">Wann hast du diese Stärke gezeigt? Beschreibe eine Situation.</label>
+ <textarea id="ex" placeholder="Zum Beispiel: Letzte Woche habe ich …">${esc(st.selfEx)}</textarea>
+ <div class="err" id="er"></div><button class="btn" id="go">Spiegelbild speichern 🪞</button>`;
+ bindSliders(b,st.self,'a');
+ $('go').onclick=()=>{const v=$('best').value,t=$('ex').value.trim();if(!v){$('er').textContent='Wähl aus, welche Stärke am besten zu dir passt.';return}if(t.length<15){$('er').textContent='Beschreib die Situation noch etwas genauer (mindestens einen ganzen Satz).';return}st.selfStrong=v;st.selfEx=t;complete(3)}};
+
+R[4]=b=>{const N=esc(st.name);
+ if(st.sub==='handover'){b.innerHTML=`<div class="board"><div class="gl">GLEIS 4 · STÄRKEN-EXPRESS</div><div class="big">Bitte umsteigen!</div><div class="sm">Gib dein iPad jetzt deinem Partner.<br>Er oder sie schätzt dich ein – deine eigenen Antworten bleiben geheim.</div></div>
+  <button class="btn" id="go">Ich bin der Partner von ${N} – los geht's 🚉</button>`;
+  $('go').onclick=()=>{st.sub='partner';st.partner={};save();R[4](b)};return}
+ if(st.sub==='partner'){b.innerHTML=`<p>Hallo! 👋 Du schätzt jetzt <b>${N}</b> ein. Denk an Situationen aus dem Unterricht, aus den Pausen oder der Freizeit.</p>
+  <label class="l">Dein Vorname</label><input type="text" id="pn" maxlength="20" value="${esc(st.pName)}" autocomplete="off">
+  <label class="l">Wie sehr passt die Stärke zu ${N}?</label>${sliders(st.partner,'b')}
+  <label class="l">Schreib ${N} eine Stärke – mit Beispiel!</label>
+  <div class="ex" style="margin:0 0 8px"><b>Beispiel:</b> „Du bist geduldig, weil du mir in Mathe dreimal dasselbe erklärt hast, ohne genervt zu sein.“</div>
+  <textarea id="ps" placeholder="Du bist …, weil du …">${esc(st.pSent)}</textarea>
+  <div class="err" id="er"></div><button class="btn" id="go">Fertig – iPad zurückgeben 🔄</button>`;
+  bindSliders(b,st.partner,'b');
+  $('go').onclick=()=>{const n=$('pn').value.trim(),t=$('ps').value.trim();if(!n){$('er').textContent='Trag deinen Vornamen ein.';return}if(t.length<20){$('er').textContent='Schreib einen ganzen Satz mit Beispiel („…, weil …“).';return}st.pName=n;st.pSent=t;st.sub='return';save();R[4](b);$('card').scrollTop=0};return}
+ b.innerHTML=`<div class="board"><div class="gl">GLEIS 4 · STÄRKEN-EXPRESS</div><div class="big">Danke, ${esc(st.pName)}!</div><div class="sm">Gib das iPad jetzt an <b>${N}</b> zurück.</div></div>
+  <button class="btn" id="go">Ich bin ${N} – weiter zur Endstation 🏁</button>`;
+ $('go').onclick=()=>complete(4)};
+
+function ticketHTML(){const d=new Date().toLocaleDateString('de-DE');
+ return `<div class="ticket"><div class="ttop"><div><div class="t1">🚌 STÄRKEN-TOUR · FAHRKARTE</div><div class="t2">Einzelfahrt durch Stärkendorf · ausgestellt am ${d}</div></div><div style="font-size:34px">${esc(st.sym)}</div></div>
+ <div class="tname">${esc(st.name)}</div>
+ <div class="legend"><span>So sehe ich mich</span><span class="lp">So sieht mich ${esc(st.pName||'mein Partner')}</span></div>
+ ${S.map(s=>`<div class="trow" style="--c:${s.c}"><span style="font-size:18px">${s.i}</span><span>${s.n}${st.selfStrong===s.k?' ⭐':''}</span><div class="bars"><div class="bar"><i style="width:${(st.self[s.k]||0)*25}%"></i></div><div class="bar p"><i style="width:${(st.partner[s.k]||0)*25}%"></i></div></div></div>`).join('')}
+ ${st.pSent?`<div class="quote">💬 ${esc(st.pName)}: „${esc(st.pSent)}“</div>`:''}
+ <div class="guess"><b>Meine Vermutung für den Parcours:</b> <span id="gs">${st.guess.length?st.guess.map(k=>SK[k].i+' '+SK[k].n).join(' &nbsp;·&nbsp; '):'…'}</span></div>
+ ${st.done[5]?'<div class="stampbig">GÜLTIG ✓</div>':''}</div>`}
+
+R[5]=b=>{
+ if(!st.printed){b.innerHTML=`<p>Endstation! 🎉 Am Fahrkartenautomaten wartet dein persönliches <b>Stärken-Ticket</b>.</p>
+  <div class="automat"><div class="scr">🎫 1 × Stärken-Ticket<br>für ${esc(st.name)}</div><div class="slot"></div></div>
+  <div style="text-align:center"><button class="btn" id="go">Ticket drucken 🖨️</button></div>`;
+  $('go').onclick=()=>{st.printed=1;save();R[5](b)};return}
+ b.innerHTML=`<div class="ticketwrap" id="tw">${ticketHTML()}</div>
+  <div id="after"></div>`;
+ const a=$('after');
+ if(!st.done[5]){a.innerHTML=`<label class="l">Vergleiche die Balken. Für welche <b>2 Stärken</b> bekommst du morgen im Parcours wohl Aufkleber?</label>
+  <div class="chips">${S.map(s=>`<button class="chip ${st.guess.includes(s.k)?'sel':''}" style="--c:${s.c}" data-k="${s.k}">${s.i} ${s.n}</button>`).join('')}</div>
+  <div class="err" id="er"></div><button class="btn" id="go">Ticket abstempeln ✅</button>`;
+  a.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const k=c.dataset.k;if(st.guess.includes(k)){st.guess=st.guess.filter(x=>x!==k);c.classList.remove('sel')}else{if(st.guess.length>=2){$('er').textContent='Du kannst nur 2 auswählen. Tippe eine an, um sie abzuwählen.';return}st.guess.push(k);c.classList.add('sel')}$('er').textContent='';save();$('gs').innerHTML=st.guess.length?st.guess.map(k=>SK[k].i+' '+SK[k].n).join(' &nbsp;·&nbsp; '):'…'});
+  $('go').onclick=()=>{if(st.guess.length<2){$('er').textContent='Wähl genau 2 Stärken aus.';return}st.done[5]=1;save();drawStops();$('stamp5').classList.add('pop');R[5](b);toast('🏁 Tour geschafft!')};return}
+ a.innerHTML=`<div class="ok"><b>📸 Jetzt einen Screenshot machen!</b><br>iPad ohne Home-Taste: obere Taste + Lauter-Taste gleichzeitig drücken.<br>iPad mit Home-Taste: obere Taste + Home-Taste gleichzeitig drücken.<br><br>
+  ✉️ Fülle danach deinen <b>Zeitkapsel-Zettel</b> aus. Nächste Woche vergleichen wir dein Ticket mit deinen echten Aufklebern!</div>
+  <p style="margin-top:14px;font-size:15px">⭐ <b>Bonus für Schnelle:</b> Probier den Stärken-Slider auf <a href="https://www.komm-auf-tour.de" target="_blank" rel="noopener">komm-auf-tour.de</a> aus. Passt das Ergebnis zu deinem Ticket?</p>`};
+
+/* ===== Start ===== */
+$('reset').onclick=()=>{if(confirm('Neue Tour starten?\nAlle Eingaben auf diesem iPad werden gelöscht.')){st=fresh();save();closeOv();drawStops();busLen=stopLen[0];placeBus(busLen)}};
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+calcLens();drawStops();busLen=stopLen[Math.min(next(),5)];placeBus(busLen);
+if(next()===0)setTimeout(()=>openSt(0),600);
+</script>
+</body>
+</html>
